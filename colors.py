@@ -1,4 +1,10 @@
 class Colors:
+    '''
+    en classe fylt med forskellige terminal farver.
+    dette hjælper med at gøre print's og input's mere læselig
+    og hjælper med at finde forskellen på forskellige funktioner
+    af prints, fx error, warning eller succes.
+    '''
     # Reset
     RESET = "\033[0m"       # Resets all formatting to default
 
