@@ -5,6 +5,9 @@ DATABASE = ":memory:"
 conn = sqlite3.connect(DATABASE)
 
 def create_database():
+    '''
+    
+    '''
     """Create the SQLite database and its tables."""
 
     cursor = conn.cursor()
@@ -15,7 +18,7 @@ def create_database():
 
     # API log table
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS API_Log (
+        CREATE TABLE IF NOT EXISTS APILog (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp TEXT NOT NULL,
             client_id TEXT NOT NULL,
@@ -33,7 +36,7 @@ def create_database():
     print("33,33%")
     # Linux server log table
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS Linux_server_Log (
+        CREATE TABLE IF NOT EXISTS LinuxLog (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp TEXT NOT NULL,
             hostname TEXT NOT NULL,
@@ -45,17 +48,17 @@ def create_database():
     # Indexes to make searching faster
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_api_timestamp
-        ON API_log(timestamp)
+        ON APILog(timestamp)
     """)
     print("66,67%")
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_api_source_ip
-        ON API_log(source_ip)
+        ON APILog(source_ip)
     """)
     print("83,34%")
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_linux_timestamp
-        ON Linux_server_Log(timestamp)
+        ON LinuxLog(timestamp)
     """)
     print("100%")
     conn.commit()

@@ -3,7 +3,10 @@ from datetime import datetime
 from SQL_Database_Setup import conn
 from colors import Colors as CL
 
-def insert_linux_log(log, line):
+def insert_linux_log(log):
+    '''
+    
+    '''
     try:
         date, time, hostname, process, message = log.match().groups()
     except (ValueError, AttributeError) as e:
@@ -28,7 +31,7 @@ def insert_linux_log(log, line):
         cursor = conn.cursor()
 
         cursor.execute("""
-            INSERT INTO Linux_server_Log (
+            INSERT INTO LinuxLog (
                 timestamp,
                 hostname,
                 process,
@@ -58,7 +61,10 @@ def insert_linux_log(log, line):
         print("unspecified database error has occured", CL.RESET)
         conn.rollback()
 
-def insert_API_log(log, line):
+def insert_API_log(log):
+    '''
+    
+    '''
     try:
         timestamp, client_id, source_ip, action, request_id, order_id, product_id, quantity, auth_status, result, reason = log.match().groups()
     except (ValueError, AttributeError) as e:
@@ -69,7 +75,7 @@ def insert_API_log(log, line):
         cursor = conn.cursor()
 
         cursor.execute("""
-        INSERT INTO API_Log(
+        INSERT INTO APILog(
             timestamp,
             client_id,
             source_ip,
