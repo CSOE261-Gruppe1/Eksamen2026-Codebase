@@ -1,4 +1,5 @@
 import sqlite3
+from colors import Colors as CL
 
 DATABASE = ":memory:"
 conn = sqlite3.connect(DATABASE)
@@ -10,10 +11,11 @@ def create_database():
 
     # Enable foreign key support
     cursor.execute("PRAGMA foreign_keys = ON")
+    print("16,67%")
 
     # API log table
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS API_log (
+        CREATE TABLE IF NOT EXISTS API_Log (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp TEXT NOT NULL,
             client_id TEXT NOT NULL,
@@ -28,7 +30,7 @@ def create_database():
             reason TEXT
         )
     """)
-
+    print("33,33%")
     # Linux server log table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS Linux_server_Log (
@@ -39,21 +41,21 @@ def create_database():
             message TEXT
         )
     """)
-
+    print("50%")
     # Indexes to make searching faster
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_api_timestamp
         ON API_log(timestamp)
     """)
-
+    print("66,67%")
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_api_source_ip
         ON API_log(source_ip)
     """)
-
+    print("83,34%")
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_linux_timestamp
         ON Linux_server_Log(timestamp)
     """)
-
+    print("100%")
     conn.commit()

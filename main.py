@@ -8,7 +8,7 @@ from pathlib import Path
 from colors import Colors as CL
 from SQL_Database_Setup import create_database
 from RegEx_Logick import LogLineCheck, LinuxLog, APILog
-from Write_To_Database import insert_linux_log
+from Write_To_Database import insert_linux_log, insert_API_log
 
 logs = {}
 
@@ -33,33 +33,38 @@ def Log_file_path():
             print(CL.GREEN, "File has been found", CL.RESET)
             #stopper while loop
             PathInput = False
+            print("--------------------")
             FindFileType(LogPath)
         else:
             print(CL.RED, "Invalid path or file type", CL.RESET)
 
 def FindFileType(LogPath):
+    lines = 0
+    successlines = 0
     '''
     
     '''
     with open(LogPath, "r", encoding="utf=8") as File:
+        print(CL.BLUE,"WRITING TO DATABASE", CL.RESET)
         for line in File:
+            lines += 1
+            successlines +=1
 
             log = LogLineCheck(line)
 
             if log.format() == LinuxLog:
-                print("Linux")
-                insert_linux_log(log)
-
+                insert_linux_log(log, line)
             elif log.format() == APILog:
-                print(f"\nLog type: {log.format().__name__}")
-                
-                for i, group in enumerate(log.match().groups(), start=1):
-                    print(f"Group {i}: {group}")
+                insert_API_log(log, line)
             else:
-                print(CL.RED, log.format(), CL.RESET)
+                print(CL.RED, log.format(), "Line ",lines, CL.RESET)
+        print(CL.GREEN, successlines, "OUT OF", lines, CL.BLUE, "LINES HAS BEEN SUCCESFULLT WRITEN TO DATABASE", CL.RESET)
+        print("--------------------")
 
-
+print(CL.BLUE,"INICIALISING DATABASE", CL.RESET)
 create_database()
+print(CL.BLUE,"INICIALISISATION OF DATABASE:",CL.GREEN, "DONE", CL.RESET)
+print("--------------------")
 Log_file_path()
 
 end = tm.time()
