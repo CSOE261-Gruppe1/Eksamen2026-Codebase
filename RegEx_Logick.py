@@ -1,13 +1,26 @@
 import re
 
-API_pattern = re.compile(r"^(timestamp=[^|]+)\|(client_id=[^|]+\|)(source_ip=[^|]+\|)([^§]+)")
+API_pattern = re.compile(
+    r"^timestamp=(?P<timestamp>[^|]+)\|"
+    r"client_id=(?P<client_id>[^|]+)\|"
+    r"source_ip=(?P<source_ip>[^|]+)\|"
+    r"action=(?P<action>[^|]+)\|"
+    r"request_id=(?P<request_id>[^|]+)"
+    r"(?:\|order_id=(?P<order_id>[^|]+))?"
+    r"(?:\|product_id=(?P<product_id>[^|]+))?"
+    r"(?:\|quantity=(?P<quantity>\d+))?"
+    r"\|auth_status=(?P<auth_status>[^|]+)\|"
+    r"result=(?P<result>[^|]+)"
+    r"(?:\|reason=(?P<reason>[^|]+))?$"
+)
 
 Linux_pattern = re.compile(
     r"^([A-Z][a-z]{2} [0-3]\d) "
     r"(\d{2}:\d{2}:\d{2}) "
     r"(b2b-server[01]{2}) "
     r"([a-zA-Z]+\d*[a-zA-Z]?-?[a-zA-Z]*\[?\d*\]?:)" 
-    r"(.*)$")
+    r"(.*)$"
+)
 
 
 class LinuxLog:

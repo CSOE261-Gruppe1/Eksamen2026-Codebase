@@ -1,12 +1,14 @@
 import time as tm
 
 start = tm.time()
+
 #impotere Path from standart biblioteket pathlib
 from pathlib import Path
 #Impotere Color class som CL fra colors.py filen
 from colors import Colors as CL
-from SQLDataBase import InisaliteDataBase
-from RegExLogick import LogLineCheck, LinuxLog, APILog
+from SQL_Database_Setup import create_database
+from RegEx_Logick import LogLineCheck, LinuxLog, APILog
+from Write_To_Database import insert_linux_log
 
 logs = {}
 
@@ -45,10 +47,8 @@ def FindFileType(LogPath):
             log = LogLineCheck(line)
 
             if log.format() == LinuxLog:
-                print(f"\nLog type: {log.format().__name__}")
-
-                for i, group in enumerate(log.match().groups(), start=1):
-                    print(f"Group {i}: {group}")
+                print("Linux")
+                insert_linux_log(log)
 
             elif log.format() == APILog:
                 print(f"\nLog type: {log.format().__name__}")
@@ -59,5 +59,7 @@ def FindFileType(LogPath):
                 print(CL.RED, log.format(), CL.RESET)
 
 
-#InisaliteDataBase()
+create_database()
 Log_file_path()
+
+end = tm.time()
