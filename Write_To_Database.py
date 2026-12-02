@@ -1,5 +1,6 @@
 import sqlite3
 from datetime import datetime
+from SQL_Database_Setup import conn
 
 def insert_linux_log(log):
 
@@ -12,7 +13,6 @@ def insert_linux_log(log):
         "%Y %b %d %H:%M:%S"
     ).isoformat()
 
-    conn = sqlite3.connect("b2b_logs.db")
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -20,15 +20,12 @@ def insert_linux_log(log):
             timestamp,
             hostname,
             process,
-            message,
-        )
-        VALUES (?, ?, ?, ?)
-    """, (
-        timestamp,
-        hostname,
-        process.rstrip(":"),
-        message.strip(),
-    ))
+            message
+        )VALUES (?, ?, ?, ?)""",(
+            timestamp,
+            hostname,
+            process,
+            message.strip()
+        ))
 
     conn.commit()
-    conn.close()

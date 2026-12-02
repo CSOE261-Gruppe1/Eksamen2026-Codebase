@@ -1,11 +1,11 @@
 import sqlite3
 
 DATABASE = ":memory:"
+conn = sqlite3.connect(DATABASE)
 
 def create_database():
     """Create the SQLite database and its tables."""
 
-    conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
     # Enable foreign key support
@@ -36,8 +36,7 @@ def create_database():
             timestamp TEXT NOT NULL,
             hostname TEXT NOT NULL,
             process TEXT NOT NULL,
-            message TEXT,
-            raw_log TEXT NOT NULL
+            message TEXT
         )
     """)
 
@@ -58,4 +57,3 @@ def create_database():
     """)
 
     conn.commit()
-    conn.close()
