@@ -35,7 +35,7 @@ def Log_file_path():
             print(CL.GREEN, "File has been found", CL.RESET)
             #stopper while loop
             PathInput = False
-            print("--------------------")
+            print("=========================")
             FindFileType(LogPath)
         else:
             print(CL.RED, "Invalid path or file type", CL.RESET)
@@ -64,7 +64,7 @@ def FindFileType(LogPath):
             else:
                 print(CL.RED, log.format(), "Line ",lines, CL.RESET)
         print(CL.GREEN, successlines, "OUT OF", lines, CL.BLUE, "LINES HAS BEEN SUCCESFULLT WRITEN TO DATABASE", CL.RESET)
-        print("--------------------")
+        print("=========================")
         if successlines > 0:
             while True:
                 Search_History = searchDB(logformat)
@@ -81,7 +81,7 @@ def FindFileType(LogPath):
 print(CL.BLUE,"INICIALISING DATABASE", CL.RESET)
 create_database()
 print(CL.BLUE,"INICIALISISATION OF DATABASE:",CL.GREEN, "DONE", CL.RESET)
-print("--------------------")
+print("=========================")
 
 Log_file_path()
 

@@ -10,4 +10,4 @@ def Safe_search(Search_History):
             for unique_key in Search_History[search_term]:
                 Searches.write(f"ID: {unique_key}\n")
                 Searches.write(f"Results: {Search_History[search_term][unique_key]}\n")
-                Searches.write("-------------------------\n")
+            Searches.write("=========================\n")
