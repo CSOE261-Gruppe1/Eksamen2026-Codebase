@@ -18,7 +18,6 @@ def searchDB(table):
     # Define which tables and columns users are allowed to search.
     # only the tables and columns named are accepted.
     allowed_tables = {
-
         # API log table and its searchable columns
         "APILog": [
             "timestamp", "client_id", "source_ip", "action",
