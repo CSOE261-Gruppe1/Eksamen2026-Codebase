@@ -50,14 +50,15 @@ def FindFileType(LogPath):
         print(CL.BLUE,"WRITING TO DATABASE", CL.RESET)
         for line in File:
             lines += 1
-            successlines +=1
 
             log = LogLineCheck(line)
 
             if log.format() == LinuxLog:
+                successlines +=1
                 insert_linux_log(log)
                 logformat = "LinuxLog"
             elif log.format() == APILog:
+                successlines +=1
                 insert_API_log(log)
                 logformat = "APILog"
             else:
