@@ -1,7 +1,3 @@
-import time as tm
-
-start = tm.time()
-
 #impoterer Path from standard biblioteket pathlib
 from pathlib import Path
 #Impoterer Color class som CL fra colors.py filen
@@ -11,11 +7,6 @@ from RegEx_Logick import LogLineCheck, LinuxLog, APILog
 from Write_To_Database import insert_linux_log, insert_API_log
 from DatabaseSeach import searchDB
 from WriteToFile import Safe_search
-
-logs = {}
-
-LinuxBuffer = []
-APIBuffer = []
 
 def Log_file_path():
     '''
@@ -82,7 +73,4 @@ print(CL.BLUE,"INICIALISING DATABASE", CL.RESET)
 create_database()
 print(CL.BLUE,"INICIALISISATION OF DATABASE:",CL.GREEN, "DONE", CL.RESET)
 print("=========================")
-
 Log_file_path()
-
-end = tm.time()
