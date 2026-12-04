@@ -5,7 +5,8 @@ from colors import Colors as CL
 
 def insert_linux_log(log):
     '''
-    
+    validere linux log filen, opbygger et timestap og
+    insætter logfilen ind i SQL databsen's Linux tabel.
     '''
     try:
         date, time, hostname, process, message = log.match().groups()
@@ -63,7 +64,7 @@ def insert_linux_log(log):
 
 def insert_API_log(log):
     '''
-    
+    validere API log filen og insætter logfilen ind i SQL databsen's API tabel.
     '''
     try:
         timestamp, client_id, source_ip, action, request_id, order_id, product_id, quantity, auth_status, result, reason = log.match().groups()

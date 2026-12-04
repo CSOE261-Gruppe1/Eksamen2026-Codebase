@@ -10,7 +10,8 @@ from WriteToFile import Safe_search
 
 def Log_file_path():
     '''
-    
+    tager bruger inputtet filsti og tjekker om den findes
+    og at der er en .log fil, der efter starter FindFileType fuktionen.Æ
     '''
     PathInput = True
     #starter et while loop til at få brugeren til at give den korrecte sti til deres .log fil
