@@ -14,7 +14,7 @@ def searchDB(table):
     Supports two log tables: APILog and LinuxLog.
     Users can enter one or multiple conditions separated by commas.
     """
-    
+    Search_History = {}
     # Define which tables and columns users are allowed to search.
     # only the tables and columns named are accepted.
     allowed_tables = {
@@ -36,7 +36,7 @@ def searchDB(table):
     # This handle errors in database table names.
     if table not in allowed_tables:
         # Inform the user that the requested table is not permitted.
-        print("Invalid table!")
+        print(CL.RED, "Invalid table!", CL.RESET)
         # Stop the function because the table cannot be searched.
         return
     
@@ -57,7 +57,7 @@ def searchDB(table):
 
             # Ask the user to enter their search criteria.
             # strip() removes unnecessary spaces.
-            user_query = input("Search Query (or 'q' to quit):").strip()
+            user_query = input("Search Query (or 'q' to quit):").strip(" ")
 
             if user_query.lower() == "q":
                 break
@@ -82,7 +82,7 @@ def searchDB(table):
 
                     # Check that the condition contains an equals sign.
                     if "=" not in term:
-                        raise ValueError(f"{CL.RED}Invalid search condition: {term} {CL.RESET}")
+                        print(f"{CL.RED}Invalid search condition: {term} {CL.RESET}")
 
                     # Split the condition into a column name and search value.
                     column, value = term.split("=", 1)
@@ -90,41 +90,47 @@ def searchDB(table):
                     # removes unnecessary spacing.
                     column = column.strip()
                     value = value.strip()
-
                     # Validate column name
                     if column not in allowed_tables[table]:
-                        raise ValueError(f"{CL.RED}Invalid column: {column} {CL.RESET}")
+                        print(f"{CL.RED}Invalid column: {column} {CL.RESET}")
+                        continue
                     # checks if there is an actual value
-                    if not value:
-                        raise ValueError(f"{CL.RED}Missing value for: {column} {CL.RESET}")
+                    elif not value:
+                        print(f"{CL.RED}Missing value for: {column} {CL.RESET}")
+                        continue
+                    else:
+                        # LIKE allows partial text matching
+                        conditions.append(f'"{column}" LIKE ?')
+                        parameters.append(value)
 
-                    # LIKE allows partial text matching
-                    conditions.append(f'"{column}" LIKE ?')
-                    parameters.append(value)
+                        # Construct SQL query
+                        query = f"""
+                            SELECT *
+                            FROM "{table}"
+                            WHERE {" AND ".join(conditions)}
+                            ORDER BY timestamp DESC
+                        """
 
-                # Construct SQL query
-                query = f"""
-                    SELECT *
-                    FROM "{table}"
-                    WHERE {" AND ".join(conditions)}
-                    ORDER BY timestamp DESC
-                """
+                        # Execute the SQL query using the parameters.
+                        cursor.execute(query, parameters)
 
-                # Execute the SQL query using the parameters.
-                cursor.execute(query, parameters)
+                        # fetchall() returns the records as a list of tuples.
+                        results = cursor.fetchall()
 
-                # fetchall() returns the records as a list of tuples.
-                results = cursor.fetchall()
+                        Search_History[term] = {}
 
-                # checks if there is a result then displays it.
+                        # checks if there is a result then displays it.
                 if results:
                     print(CL.GREEN, f"Found {len(results)} results:", CL.RESET)
 
                     for row in results:
+                        unique_key = row[0]
+                        Search_History[term][unique_key] = row[1:]
                         print(row)
-                    break
                 else:
                     print(CL.RED, "No matching results found.", CL.RESET)
+
+        return Search_History
 
     except ValueError as e:
         print(CL.RED, f"Search error: {e}", CL.RESET)

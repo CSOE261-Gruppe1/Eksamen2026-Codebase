@@ -2,33 +2,31 @@ import time as tm
 
 start = tm.time()
 
-#impotere Path from standart biblioteket pathlib
+#impoterer Path from standard biblioteket pathlib
 from pathlib import Path
-#Impotere Color class som CL fra colors.py filen
+#Impoterer Color class som CL fra colors.py filen
 from colors import Colors as CL
 from SQL_Database_Setup import create_database
 from RegEx_Logick import LogLineCheck, LinuxLog, APILog
 from Write_To_Database import insert_linux_log, insert_API_log
 from DatabaseSeach import searchDB
+from WriteToFile import Safe_search
 
 logs = {}
 
 LinuxBuffer = []
 APIBuffer = []
 
-#definere current working directory til ProgramFolder
-ProgramFolder = Path.cwd()
-
 def Log_file_path():
     '''
     
     '''
     PathInput = True
-    #starter et while loop til at få brugeren til at give den correcte sti til deres .log fil
+    #starter et while loop til at få brugeren til at give den korrecte sti til deres .log fil
     while PathInput:
 
-        #Logpath bruger en blaning af input og Path til at få en filsti fra brugeren
-        #CL er er fraver fra colors.py filen
+        #Logpath bruger en blanding af input og Path til at få en filsti fra brugeren
+        #CL er er farver fra colors.py filen
         LogPath = Path(input(CL.CYAN + "Give path to Log file: " + CL.RESET))
 
         #bruger is_file til at tjekke om dne givet sti peger på en fil
@@ -67,8 +65,17 @@ def FindFileType(LogPath):
         print(CL.GREEN, successlines, "OUT OF", lines, CL.BLUE, "LINES HAS BEEN SUCCESFULLT WRITEN TO DATABASE", CL.RESET)
         print("--------------------")
         if successlines > 0:
-            print("call")
-            searchDB(logformat)
+            while True:
+                Search_History = searchDB(logformat)
+                savequrry = input(CL.MAGENTA + "do you wont to save your searches? (y/n): " + CL.RESET)
+                if savequrry.lower() == "y":
+                    print(CL.BLUE,"WRITING TO FILE", CL.RESET)
+                    Safe_search(Search_History)
+                    print(CL.BLUE,"DONE WRITING", CL.RESET)
+                    break
+                elif savequrry.lower() == "n":
+                    break
+
 
 print(CL.BLUE,"INICIALISING DATABASE", CL.RESET)
 create_database()
