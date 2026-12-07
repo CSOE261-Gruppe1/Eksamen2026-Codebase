@@ -8,6 +8,9 @@ from colors import Colors as CL
 
 
 def searchDB(table):
+    results = None
+    searching = True
+
     """
     Searches through the in-memory SQLite3 database using user-defined seach
     conditions.
@@ -41,7 +44,7 @@ def searchDB(table):
     
     # Use try to catch invalid user input and database errors.
     try:
-        while True:
+        while searching == True:
             # Create a cursor using the existing database connection.
             # A cursor is used to execute SQL commands and retrieve their results
             cursor = conn.cursor()
@@ -59,75 +62,77 @@ def searchDB(table):
             user_query = input("Search Query (or 'q' to quit):").strip(" ")
 
             if user_query.lower() == "q":
-                break
-
-            # Create an list for SQL WHERE conditions.
-            conditions = []
-
-             # Create an list to hold the search values.
-            parameters = []
-
-            if not user_query:
-                # Check whether the user entered anything.
-                # An empty search would otherwise return every record in the table.
-                print(f"{CL.RED}search query is empty. {CL.RESET}")
+                searching = False
             else:
-                # Split user input into individual conditions
-                # IE "hello,you" becomes ["hello", "you"]
-                search_terms = user_query.split(",")
 
-                # Loop through each individual search condition.
-                for term in search_terms:
+                # Create an list for SQL WHERE conditions.
+                conditions = []
 
-                    # Check that the condition contains an equals sign.
-                    if "=" not in term:
-                        print(f"{CL.RED}Invalid search condition: {term} {CL.RESET}")
+                # Create an list to hold the search values.
+                parameters = []
 
-                    # Split the condition into a column name and search value.
-                    column, value = term.split("=", 1)
-
-                    # removes unnecessary spacing.
-                    column = column.strip()
-                    value = value.strip()
-                    # Validate column name
-                    if column not in allowed_tables[table]:
-                        print(f"{CL.RED}Invalid column: {column} {CL.RESET}")
-                        continue
-                    # checks if there is an actual value
-                    elif not value:
-                        print(f"{CL.RED}Missing value for: {column} {CL.RESET}")
-                        continue
-                    else:
-                        # LIKE allows partial text matching
-                        conditions.append(f'"{column}" LIKE ?')
-                        parameters.append(value)
-
-                        # Construct SQL query
-                        query = f"""
-                            SELECT *
-                            FROM "{table}"
-                            WHERE {" AND ".join(conditions)}
-                            ORDER BY timestamp DESC
-                        """
-
-                        # Execute the SQL query using the parameters.
-                        cursor.execute(query, parameters)
-
-                        # fetchall() returns the records as a list of tuples.
-                        results = cursor.fetchall()
-
-                        Search_History[term] = {}
-
-                        # checks if there is a result then displays it.
-                if results:
-                    print(CL.GREEN, f"Found {len(results)} results:", CL.RESET)
-
-                    for row in results:
-                        unique_key = row[0]
-                        Search_History[term][unique_key] = row[1:]
-                        print(row)
+                if not user_query:
+                    # Check whether the user entered anything.
+                    # An empty search would otherwise return every record in the table.
+                    print(f"{CL.RED}search query is empty. {CL.RESET}")
                 else:
-                    print(CL.RED, "No matching results found.", CL.RESET)
+                    # Split user input into individual conditions
+                    # IE "hello,you" becomes ["hello", "you"]
+                    search_terms = user_query.split(",")
+
+                    # Loop through each individual search condition.
+                    for term in search_terms:
+
+                        # Check that the condition contains an equals sign.
+                        if "=" not in term:
+                            print(f"{CL.RED}Invalid search condition: {term} {CL.RESET}")
+                        else:
+
+                            # Split the condition into a column name and search value.
+                            column, value = term.split("=", 1)
+
+                            # removes unnecessary spacing.
+                            column = column.strip()
+                            value = value.strip()
+                            # Validate column name
+                            if column not in allowed_tables[table]:
+                                print(f"{CL.RED}Invalid column: {column} {CL.RESET}")
+                                continue
+                            # checks if there is an actual value
+                            elif not value:
+                                print(f"{CL.RED}Missing value for: {column} {CL.RESET}")
+                                continue
+                            else:
+                                # LIKE allows partial text matching
+                                conditions.append(f'"{column}" LIKE ?')
+                                parameters.append(value)
+
+                                # Construct SQL query
+                                query = f"""
+                                    SELECT *
+                                    FROM "{table}"
+                                    WHERE {" AND ".join(conditions)}
+                                    ORDER BY timestamp DESC
+                                """
+
+                                # Execute the SQL query using the parameters.
+                                cursor.execute(query, parameters)
+
+                                # fetchall() returns the records as a list of tuples.
+                                results = cursor.fetchall()
+
+                                Search_History[term] = {}
+
+                                # checks if there is a result then displays it.
+                        if results:
+                            print(CL.GREEN, f"Found {len(results)} results:", CL.RESET)
+
+                            for row in results:
+                                unique_key = row[0]
+                                Search_History[term][unique_key] = row[1:]
+                                print(row)
+                        else:
+                            print(CL.RED, "No matching results found.", CL.RESET)
 
         return Search_History
 

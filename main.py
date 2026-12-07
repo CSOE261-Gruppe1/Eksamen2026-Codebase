@@ -58,16 +58,17 @@ def FindFileType(LogPath):
         print(CL.GREEN, successlines, "OUT OF", lines, CL.BLUE, "LINES HAS BEEN SUCCESFULLT WRITEN TO DATABASE", CL.RESET)
         print("=========================")
         if successlines > 0:
-            while True:
+            SaveToFile = True
+            while SaveToFile == True:
                 Search_History = searchDB(logformat)
                 savequrry = input(CL.MAGENTA + "do you wont to save your searches? (y/n): " + CL.RESET)
                 if savequrry.lower() == "y":
                     print(CL.BLUE,"WRITING TO FILE", CL.RESET)
                     Safe_search(Search_History)
                     print(CL.BLUE,"DONE WRITING", CL.RESET)
-                    break
+                    SaveToFile = False
                 elif savequrry.lower() == "n":
-                    break
+                    SaveToFile = False
 
 
 print(CL.BLUE,"INICIALISING DATABASE", CL.RESET)
