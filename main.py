@@ -59,7 +59,7 @@ def FindFileType(LogPath):
         print("=========================")
         if successlines > 0:
             SaveToFile = True
-            while SaveToFile == True:
+            while SaveToFile:
                 Search_History = searchDB(logformat)
                 savequrry = input(CL.MAGENTA + "do you wont to save your searches? (y/n): " + CL.RESET)
                 if savequrry.lower() == "y":

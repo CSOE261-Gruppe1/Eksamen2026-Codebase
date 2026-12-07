@@ -44,7 +44,7 @@ def searchDB(table):
     
     # Use try to catch invalid user input and database errors.
     try:
-        while searching == True:
+        while searching:
             # Create a cursor using the existing database connection.
             # A cursor is used to execute SQL commands and retrieve their results
             cursor = conn.cursor()

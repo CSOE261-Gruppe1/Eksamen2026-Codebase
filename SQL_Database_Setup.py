@@ -1,5 +1,4 @@
 import sqlite3
-from colors import Colors as CL
 
 DATABASE = ":memory:"
 conn = sqlite3.connect(DATABASE)
