@@ -63,6 +63,8 @@ def FindFileType(LogPath):
     Invaliduser = 0
     pamunix = 0
     successlines = 0
+    LinuxLogCheck = False
+    APILogCheck = False
     '''
     checks each line in the given log file and write's to the correct table
     if no correct table is found repots the failure and continues
@@ -77,34 +79,42 @@ def FindFileType(LogPath):
 
                 log = LogLineCheck(line)
 
+                if APILogCheck == True and LinuxLogCheck == True:
+                    print(CL.RED, "File contains multiple Log formats", CL.RESET)
+                    return
+
                 if log.format() == LinuxLog:
+                    LinuxLogCheck = True
                     success = insert_linux_log(log)
                     if success:
                         successlines +=1
-                    #cheks if reason is dangerus
-                    message = log.match().group("message")
-                    if "Failed password" in message:
-                        FailedSSH += 1
-                    if "Invalid user" in message:
-                        Invaliduser += 1
-                    if "pam_unix(sudo:auth): authentication failure" in message:
-                        pamunix += 1
-                    logformat = "LinuxLog"
+                        #cheks if reason is dangerus
+                        message = log.match().group("message")
+                        if "Failed password" in message:
+                            FailedSSH += 1
+                        if "Invalid user" in message:
+                            Invaliduser += 1
+                        if "pam_unix(sudo:auth): authentication failure" in message:
+                            pamunix += 1
+                        logformat = "LinuxLog"
+
                 elif log.format() == APILog:
+                    APILogCheck = True
                     success = insert_API_log(log)
                     if success:
                         successlines +=1
-                    #cheks if reason is dangerus
-                    message = log.match().group("result")
-                    if message ==dangerapi[0]:
-                        Authentication += 1
-                    elif message== dangerapi[1]:
-                        Authorizastion += 1
-                    elif message == dangerapi[2]:
-                        RateLimit += 1
-                    logformat = "APILog"
+                        #cheks if reason is dangerus
+                        message = log.match().group("result")
+                        if message ==dangerapi[0]:
+                            Authentication += 1
+                        elif message== dangerapi[1]:
+                            Authorizastion += 1
+                        elif message == dangerapi[2]:
+                            RateLimit += 1
+                        logformat = "APILog"
+
                 else:
-                    print(CL.RED, log.format(), "Line ",lines, CL.RESET)
+                    print(CL.RED, "Invalid log entry on line", lines, CL.RESET)
             print(CL.GREEN, successlines, "OUT OF", lines, CL.BLUE, "LINES HAS BEEN SUCCESFULLT WRITEN TO DATABASE", CL.RESET)
             print("=========================")
             if successlines > 0:

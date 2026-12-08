@@ -6,6 +6,14 @@ from SQL_Database_Setup import conn
 # Import Colors class to print with colours in terminal output.
 from colors import Colors as CL
 
+def ShowAllLogs(table):
+    cursor = conn.cursor()
+    cursor.execute(f'SELECT * FROM "{table}"')
+
+    results = cursor.fetchall()
+
+    for row in results:
+        print(row)
 
 def searchDB(table):
     results = None
@@ -51,6 +59,8 @@ def searchDB(table):
 
             # Explain how multiple search conditions should be separated.
             print(CL.MAGENTA,"Separate search conditions with commas.")
+            #Tells user how to access all Log Lines
+            print(" Type 'all' to access all log lines")
             # Show the expected input format.
             print(" Format: column=value,column=value")
             # Gives an example of a valid search.
@@ -63,6 +73,8 @@ def searchDB(table):
 
             if user_query.lower() == "q":
                 searching = False
+            elif user_query.lower == "all":
+                ShowAllLogs(table)
             else:
 
                 # Create an list for SQL WHERE conditions.
