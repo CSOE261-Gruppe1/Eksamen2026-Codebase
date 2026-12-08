@@ -52,7 +52,16 @@ def Search_And_Save(logformat):
             SaveToFile = False
 
 def FindFileType(LogPath):
+    events = []
+    dangerapi = ["AUTHENTICATION_FAILED", "AUTHORIZATION_FAILED", "RATE_LIMIT_EXCEEDED"]
     lines = 0
+
+    Authentication = 0
+    Authorizastion = 0
+    RateLimit = 0
+    FailedSSH = 0
+    Invaliduser = 0
+    pamunix = 0
     successlines = 0
     '''
     checks each line in the given log file and write's to the correct table
@@ -60,27 +69,59 @@ def FindFileType(LogPath):
     after all lines are checked, reports howm nau successful lines have writen
     out of the total number of lines.
     '''
-    with open(LogPath, "r", encoding="utf=8") as File:
-        print(CL.BLUE,"WRITING TO DATABASE", CL.RESET)
-        for line in File:
-            lines += 1
+    try:
+        with open(LogPath, "r", encoding="utf-8") as File:
+            print(CL.BLUE,"WRITING TO DATABASE", CL.RESET)
+            for line in File:
+                lines += 1
 
-            log = LogLineCheck(line)
+                log = LogLineCheck(line)
 
-            if log.format() == LinuxLog:
-                successlines +=1
-                insert_linux_log(log)
-                logformat = "LinuxLog"
-            elif log.format() == APILog:
-                successlines +=1
-                insert_API_log(log)
-                logformat = "APILog"
+                if log.format() == LinuxLog:
+                    success = insert_linux_log(log)
+                    if success:
+                        successlines +=1
+                    #cheks if reason is dangerus
+                    message = log.match().group("message")
+                    if "Failed password" in message:
+                        FailedSSH += 1
+                    if "Invalid user" in message:
+                        Invaliduser += 1
+                    if "pam_unix(sudo:auth): authentication failure" in message:
+                        pamunix += 1
+                    logformat = "LinuxLog"
+                elif log.format() == APILog:
+                    success = insert_API_log(log)
+                    if success:
+                        successlines +=1
+                    #cheks if reason is dangerus
+                    message = log.match().group("result")
+                    if message ==dangerapi[0]:
+                        Authentication += 1
+                    elif message== dangerapi[1]:
+                        Authorizastion += 1
+                    elif message == dangerapi[2]:
+                        RateLimit += 1
+                    logformat = "APILog"
+                else:
+                    print(CL.RED, log.format(), "Line ",lines, CL.RESET)
+            print(CL.GREEN, successlines, "OUT OF", lines, CL.BLUE, "LINES HAS BEEN SUCCESFULLT WRITEN TO DATABASE", CL.RESET)
+            print("=========================")
+            if successlines > 0:
+                if logformat == "APILog":
+                    print(CL.RED, f"AUTHENTICATION_FAILED: {Authentication}")
+                    print(f"AUTHORIZATION_FAILED: {Authorizastion}")
+                    print(f"RATE_LIMIT_EXCEEDED: {RateLimit}", CL.RESET)
+                elif logformat == "LinuxLog":
+                    print(CL.RED, f"Login Failed: {FailedSSH}")
+                    print(f" Invalid User: {Invaliduser}")
+                    print(f"Failed sudo authentication: {pamunix}", CL.RESET)
+                print("=========================")
+                Search_And_Save(logformat)
             else:
-                print(CL.RED, log.format(), "Line ",lines, CL.RESET)
-        print(CL.GREEN, successlines, "OUT OF", lines, CL.BLUE, "LINES HAS BEEN SUCCESFULLT WRITEN TO DATABASE", CL.RESET)
-        print("=========================")
-        if successlines > 0:
-            Search_And_Save(logformat)
+                print(CL.RED, "Could not identify the log format.", CL.RESET)
+    except (OSError, UnicodeDecodeError) as e:
+        print(CL.RED, f"{e} has occyred", CL.RESET)
 
 
 print(CL.BLUE,"INICIALISING DATABASE", CL.RESET)

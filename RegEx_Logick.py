@@ -15,13 +15,12 @@ API_pattern = re.compile(
 )
 
 Linux_pattern = re.compile(
-    r"^([A-Z][a-z]{2} [0-3]\d) "
-    r"(\d{2}:\d{2}:\d{2}) "
-    r"(b2b-server[01]{2}) "
-    r"([a-zA-Z]+\d*[a-zA-Z]?-?[a-zA-Z]*\[?\d*\]?:)" 
-    r"(.*)$"
+    r"^(?P<date>[A-Z][a-z]{2}\s+\d{1,2}) "
+    r"(?P<time>\d{2}:\d{2}:\d{2}) "
+    r"(?P<hostname>\S+) "
+    r"(?P<process>[\w.-]+(?:\[\d+\])?): "
+    r"(?P<message>.*)$"
 )
-
 
 class LinuxLog:
     pass

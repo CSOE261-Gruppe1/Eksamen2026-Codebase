@@ -45,6 +45,7 @@ def insert_linux_log(log):
             ))
 
         conn.commit()
+        return True
 
     except sqlite3.IntegrityError as e:
         print(CL.RED, f"Linux database integrity error: {e}")
@@ -102,6 +103,7 @@ def insert_API_log(log):
             reason))
 
         conn.commit()
+        return True
 
     except sqlite3.IntegrityError as e:
         print(CL.RED, f"API database integrity error: {e}")

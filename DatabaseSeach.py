@@ -50,11 +50,11 @@ def searchDB(table):
             cursor = conn.cursor()
 
             # Explain how multiple search conditions should be separated.
-            print(CL.MAGENTA, "Separate search conditions with commas.")
+            print(CL.MAGENTA,"Separate search conditions with commas.")
             # Show the expected input format.
-            print("Format: column=value,column=value")
+            print(" Format: column=value,column=value")
             # Gives an example of a valid search.
-            print("Example: client_id=123,auth_status=FAILED", CL.RESET)
+            print(" Example: client_id=123,auth_status=FAILED", CL.RESET)
 
 
             # Ask the user to enter their search criteria.
