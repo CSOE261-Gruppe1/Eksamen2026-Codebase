@@ -73,7 +73,7 @@ def searchDB(table):
 
             if user_query.lower() == "q":
                 searching = False
-            elif user_query.lower == "all":
+            elif user_query.lower() == "all":
                 ShowAllLogs(table)
             else:
 
