@@ -52,6 +52,13 @@ def Search_And_Save(logformat):
             SaveToFile = False
 
 def FindFileType(LogPath):
+    '''
+    checks each line in the given log file and write's to the correct table
+    if no correct table is found repots the failure and continues
+    after all lines are checked, reports howm nau successful lines have writen
+    out of the total number of lines.
+    '''
+
     events = []
     dangerapi = ["AUTHENTICATION_FAILED", "AUTHORIZATION_FAILED", "RATE_LIMIT_EXCEEDED"]
     lines = 0
@@ -65,12 +72,7 @@ def FindFileType(LogPath):
     successlines = 0
     LinuxLogCheck = False
     APILogCheck = False
-    '''
-    checks each line in the given log file and write's to the correct table
-    if no correct table is found repots the failure and continues
-    after all lines are checked, reports howm nau successful lines have writen
-    out of the total number of lines.
-    '''
+
     try:
         with open(LogPath, "r", encoding="utf-8") as File:
             print(CL.BLUE,"WRITING TO DATABASE", CL.RESET)
