@@ -6,8 +6,8 @@ from colors import Colors as CL
 from SQL_Database_Setup import create_database
 from RegEx_Logick import LogLineCheck, LinuxLog, APILog
 from Write_To_Database import insert_linux_log, insert_API_log
-from DatabaseSeach import searchDB
-from WriteToFile import Safe_search
+from Database_Seach import searchDB
+from Write_To_File import Safe_search
 
 def Log_file_path():
     '''
